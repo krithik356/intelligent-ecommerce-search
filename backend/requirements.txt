@@ -1,0 +1,8 @@
+# Versions you installed in Step 1 (pinned so the project rebuilds identically)
+requests==2.32.5
+pandas==2.3.3
+pymongo==4.18.3
+chromadb==1.5.9
+sentence-transformers==5.1.2
+python-dotenv==1.2.1
+numpy==2.0.2
