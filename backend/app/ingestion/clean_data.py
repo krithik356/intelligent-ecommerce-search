@@ -81,10 +81,14 @@ def parse_screen(text: str) -> dict:
 def parse_gpu(gpu: str, cpu: str) -> dict:
     """Decide the GPU brand and whether it is a DEDICATED graphics card.
 
-    Rule we use (a simplification, good enough for this dataset):
+    Rules (checked against every AMD GPU value in the dataset):
       - Nvidia GPUs in laptops are always dedicated.
-      - AMD 'Radeon R2/R4/R5/R7' paired with an AMD CPU are integrated (APU graphics).
-        Other AMD Radeon GPUs (e.g. 'Radeon 530', 'RX 560', 'FirePro') are dedicated.
+      - AMD integrated (APU) graphics are named WITHOUT a model number:
+        "AMD Radeon R5", "AMD Radeon R4 Graphics", "AMD R4 Graphics".
+        Anything with a model number ("R7 M440", "R9 M385", "Radeon 530",
+        "RX 580", "FirePro W4190M") is a separate, dedicated chip.
+        (v1 of this rule looked at the CPU brand instead and misclassified
+        e.g. "R9 M385" with an AMD CPU as integrated.)
       - Intel and ARM graphics are integrated.
     'Dedicated GPU' matters for queries like "laptop for machine learning / gaming".
     """
@@ -92,8 +96,8 @@ def parse_gpu(gpu: str, cpu: str) -> dict:
     if brand == "Nvidia":
         dedicated = True
     elif brand == "AMD":
-        apu_graphics = re.search(r"Radeon R\d\b", gpu) and cpu.startswith("AMD")
-        dedicated = not apu_graphics
+        integrated = re.fullmatch(r"AMD (Radeon )?R\d( Graphics)?", gpu)
+        dedicated = not integrated
     else:
         dedicated = False
     return {"gpu": gpu, "gpu_brand": brand, "dedicated_gpu": bool(dedicated)}
